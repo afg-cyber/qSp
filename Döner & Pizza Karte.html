@@ -1,0 +1,329 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Döner & Pizza Karte</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Figtree:wght@400;600;800&display=swap">
+<style>
+/* Night on the Bosporus: one 3D oven stage, then a deck of tiltable dish cards */
+:root{color-scheme:dark;--night:#101a3d;--deep:#0a1130;--card:#1a2757;--line:#34447f;--cream:#fff4dc;--muted:#b7c1e8;--tomato:#ff4b36;--cheese:#ffc531;--basil:#42d38a;
+--display:"Bricolage Grotesque",system-ui,sans-serif;--body:"Figtree",system-ui,sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{background:var(--night);color:var(--cream);font:16px/1.55 var(--body);overflow-x:hidden}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.05;text-wrap:balance}
+h2{font-size:clamp(30px,6vw,50px);font-weight:800}
+section{padding-block:56px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--deep);z-index:30}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--deep);z-index:20;border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:12px;padding-block:10px}
+.brand{font:800 18px var(--display);white-space:nowrap}
+nav{display:flex;gap:16px;margin-inline:auto;overflow-x:auto;min-width:0;white-space:nowrap}
+nav a{color:var(--muted);text-decoration:none;font-weight:600}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:transparent;border-radius:99px;padding:9px 16px;font-weight:600}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible{outline:3px solid var(--cheese);outline-offset:2px}
+.solid{background:var(--tomato);border-color:var(--tomato);color:#1c0500;font-weight:800}
+.gold{background:var(--cheese);border-color:var(--cheese);color:#231800;font-weight:800}
+[aria-pressed="true"]{background:var(--cream);color:var(--deep);border-color:var(--cream)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;align-items:center;padding-block:32px}
+.hero h1{font-size:clamp(46px,8.5vw,100px);font-weight:800;letter-spacing:-.02em}
+.hero h1 em{font-style:normal;color:var(--cheese);display:block}
+.hero p{color:var(--muted);max-width:42ch;font-size:18px}
+.stage{position:relative;min-width:0}
+.stage canvas,.builder canvas{width:100%;aspect-ratio:1/1;display:block;touch-action:pan-y;cursor:grab}
+.stage::before{content:"";position:absolute;inset:12%;border-radius:50%;background:radial-gradient(circle,#ff6a2a66,transparent 68%);filter:blur(10px)}
+.stage canvas{position:relative}
+.now{text-align:center;min-height:64px}
+.now b{font:800 24px var(--display);display:block}
+.now span{color:var(--cheese);font-weight:800}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.center{justify-content:center}
+.ticker{background:var(--tomato);color:#1c0500;overflow:hidden;white-space:nowrap;font:800 20px var(--display);padding-block:10px;transform:rotate(-1.2deg) scale(1.02)}
+.ticker div{display:inline-block;animation:run 40s linear infinite}
+@keyframes run{to{transform:translateX(-50%)}}
+.filters{margin:20px 0}
+#q{background:var(--deep);border:1px solid var(--line);border-radius:99px;padding:9px 16px;min-width:0;flex:1 1 200px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;perspective:1000px}
+.dish{background:var(--card);border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:8px;transition:transform .18s;transform-style:preserve-3d;position:relative}
+.dish img{width:100%;aspect-ratio:4/3;object-fit:contain;transform:translateZ(35px);transition:transform .5s;cursor:pointer}
+.dish:hover img{transform:translateZ(60px) rotate(12deg) scale(1.08)}
+.nr{position:absolute;top:12px;left:14px;font:800 15px var(--display);color:var(--cheese)}
+.dish h3{font-size:21px;font-weight:800}
+.dish p{margin:0;color:var(--muted);font-size:14px;flex:1}
+.prices{display:flex;gap:8px}
+.prices button{flex:1;padding:8px 6px;font-variant-numeric:tabular-nums}
+.prices button:hover{background:var(--cheese);color:#231800;border-color:var(--cheese)}
+.prices small{display:block;font-weight:400;font-size:12px;line-height:1.2}
+.note{color:var(--muted);font-size:14px}
+.band{background:var(--deep)}
+.builder{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;align-items:center}
+.total{font:800 44px var(--display);color:var(--cheese);font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:28px}
+.box{background:var(--card);border-radius:22px;padding:22px;min-width:0}
+form{display:grid;gap:10px}
+label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
+form input,form select{background:var(--deep);border:1px solid var(--line);border-radius:12px;padding:10px;color:var(--cream);width:100%;min-width:0}
+dl{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;margin:16px 0 0}
+dt{color:var(--muted)}dd{margin:0;font-weight:600}
+.gallery{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:18px}
+.gallery img{width:min(300px,75%);aspect-ratio:4/3;object-fit:contain;background:var(--card);border-radius:22px;scroll-snap-align:start;flex:none}
+footer{background:var(--deep);padding-block:30px 100px;color:var(--muted);font-size:14px}
+.plate{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:25;box-shadow:0 8px 24px #0008}
+.panel{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(70px + env(safe-area-inset-bottom,0px));width:min(340px,calc(100% - 28px));max-height:60%;overflow:auto;background:var(--cream);color:var(--deep);border-radius:20px;padding:18px;z-index:25}
+.panel li{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;align-items:center}
+.panel ul{list-style:none;padding:0}
+.panel button{border-color:#10204a55;padding:3px 11px}
+.fly{position:fixed;width:90px;pointer-events:none;z-index:40;transition:all .7s cubic-bezier(.5,-.4,.7,1)}
+@media(max-width:760px){.hero,.builder{grid-template-columns:minmax(0,1fr)}nav{gap:12px;font-size:14px}.brand{display:none}}
+@media(prefers-reduced-motion:reduce){.ticker div{animation:none}html{scroll-behavior:auto}.dish,.dish img,.fly{transition:none}}
+</style>
+
+<header><div class="wrap"><span class="brand">🍕 Döner &amp; Pizza</span>
+<nav><a href="#menu" data-t="menu"></a><a href="#builder" data-t="build"></a><a href="#reserve" data-t="reserve"></a><a href="#info" data-t="contact"></a></nav>
+<button id="lang" aria-label="Sprache / Language">EN</button></div></header>
+
+<main>
+<div class="wrap hero">
+ <div><h1><span data-t="h1a"></span><em data-t="h1b"></em></h1><p data-t="lead"></p>
+  <div class="row"><button class="solid" id="spin" data-t="spin"></button><a href="#menu"><button data-t="all"></button></a></div></div>
+ <div class="stage"><canvas id="hero" tabindex="0" aria-label="3D Pizza"></canvas>
+  <div class="now" aria-live="polite"><b id="nowName"></b><span id="nowPrice"></span></div>
+  <div class="row center"><button id="prev" aria-label="Zurück">←</button><button class="gold" id="addHero" data-t="add"></button><button id="next" aria-label="Weiter">→</button></div></div>
+</div>
+<div class="ticker" aria-hidden="true"><div id="tick"></div></div>
+
+<section id="menu"><div class="wrap"><h2 data-t="menuH"></h2>
+ <div class="row filters"><button data-f="all" aria-pressed="true" data-t="fAll"></button><button data-f="pizza" aria-pressed="false">Pizza</button><button data-f="veg" aria-pressed="false" data-t="fVeg"></button><button data-f="hot" aria-pressed="false" data-t="fHot"></button><input id="q" type="search"></div>
+ <div class="grid" id="grid"></div><p class="note" id="none" hidden data-t="none"></p><p class="note" data-t="extra"></p></div></section>
+
+<section id="builder" class="band"><div class="wrap builder">
+ <div><canvas id="build" tabindex="0" aria-label="3D Pizza Builder"></canvas></div>
+ <div><h2 data-t="buildH"></h2><p class="note" data-t="buildP"></p><div class="row" id="tops"></div>
+ <p class="total" id="bTotal"></p><div class="row"><button class="gold" id="bAdd" data-t="add"></button><button id="bClear" data-t="clear"></button></div></div>
+</div></section>
+
+<section><div class="wrap"><h2 data-t="gal"></h2><p class="note" data-t="galNote"></p><div class="gallery" id="gallery"></div></div></section>
+
+<section id="reserve" class="band"><div class="wrap two">
+ <div class="box"><h2 data-t="resH"></h2><p class="note" data-t="resNote"></p>
+  <form id="form"><label><span data-t="name"></span><input id="rn" required></label><label><span data-t="date"></span><input id="rd" type="date" required></label><label><span data-t="time"></span><input id="rt" type="time" required></label><label><span data-t="guests"></span><select id="rg"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label><button class="solid" data-t="resBtn"></button></form>
+  <p id="resOut" aria-live="polite"></p></div>
+ <div class="box" id="info"><h2 data-t="contact"></h2><dl><dt data-t="addr"></dt><dd data-t="soon"></dd><dt data-t="phone"></dt><dd data-t="soon"></dd><dt>E-Mail</dt><dd data-t="soon"></dd></dl>
+  <h3 style="margin-top:28px" data-t="hours"></h3><dl><dt data-t="week"></dt><dd data-t="soon"></dd><dt data-t="wend"></dt><dd data-t="soon"></dd></dl>
+  <h3 style="margin-top:28px" data-t="about"></h3><p data-t="aboutP"></p></div>
+</div></section>
+</main>
+<footer><div class="wrap">Impressum · Datenschutz (<span data-t="soon"></span>)</div></footer>
+
+<button class="plate solid" id="plateBtn" aria-expanded="false"></button>
+<div class="panel" id="panel" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const T={de:{menu:"Karte",build:"Selber bauen",reserve:"Reservieren",contact:"Kontakt",h1a:"Dreh dein",h1b:"Essen!",lead:"Zieh die Pizza mit dem Finger, würfle dein Abendessen oder bau dir deine eigene.",spin:"🎲 Was esse ich heute?",all:"Zur Karte",add:"Auf den Teller",menuH:"Pizza, Veggie & Salat",fAll:"Alles",fVeg:"Vegetarisch",fHot:"🌶 Scharf",search:"Suchen, z. B. Sucuk",none:"Nichts gefunden. Probier eine andere Zutat.",extra:"Jedes Extra 1,00 €",small:"klein",big:"groß",portion:"Portion",buildH:"Bau deine Pizza",buildP:"Tippe auf die Zutaten und sieh zu, wie sie landen. Startpreis ist eine Pizza mit Dönerfleisch und Paprika (klein, 8,60 €), die Paprika kannst du abwählen. Jedes weitere Extra 1,00 €.",clear:"Neu anfangen",own:"Meine Pizza",gal:"Galerie",galNote:"3D-Illustrationen. Echte Fotos folgen.",resH:"Tisch reservieren",resNote:"Vorschau: Die Anfrage wird noch nicht gesendet.",name:"Name",date:"Datum",time:"Uhrzeit",guests:"Personen",resBtn:"Anfrage prüfen",resOut:(n,d,t,g)=>`${n}, ${g} Pers., ${d} um ${t}. Noch nicht gesendet, der Versand wird später eingerichtet.`,addr:"Adresse",phone:"Telefon",soon:"folgt",hours:"Öffnungszeiten",week:"Mo–Fr",wend:"Sa–So",about:"Über uns",aboutP:"Döner, Pizza, vegetarische Gerichte und frische Salate. Mehr über uns folgt bald.",plate:"Mein Teller",empty:"Noch leer. Tippe bei einem Gericht auf den Preis.",sum:"Summe",copy:"Liste kopieren",copied:"Kopiert ✓",note:"Nur eine Merkliste, keine Bestellung.",remove:"Entfernen"},
+en:{menu:"Menu",build:"Build your own",reserve:"Book",contact:"Contact",h1a:"Spin your",h1b:"food!",lead:"Drag the pizza with your finger, let chance pick your dinner, or build your own.",spin:"🎲 What should I eat?",all:"See the menu",add:"Add to plate",menuH:"Pizza, veggie & salad",fAll:"All",fVeg:"Vegetarian",fHot:"🌶 Spicy",search:"Search, e.g. sucuk",none:"Nothing found. Try another ingredient.",extra:"Each extra €1.00",small:"small",big:"large",portion:"portion",buildH:"Build your pizza",buildP:"Tap toppings and watch them land. The base is a pizza with doner meat and peppers (small, €8.60); you can take the peppers off. Each further extra is €1.00.",clear:"Start over",own:"My pizza",gal:"Gallery",galNote:"3D illustrations. Real photos to follow.",resH:"Book a table",resNote:"Preview: requests are not sent yet.",name:"Name",date:"Date",time:"Time",guests:"Guests",resBtn:"Check request",resOut:(n,d,t,g)=>`${n}, ${g} guests, ${d} at ${t}. Not sent yet; sending will be set up later.`,addr:"Address",phone:"Phone",soon:"coming soon",hours:"Opening hours",week:"Mon–Fri",wend:"Sat–Sun",about:"About us",aboutP:"Doner, pizza, vegetarian dishes and fresh salads. More about us coming soon.",plate:"My plate",empty:"Still empty. Tap a price on any dish.",sum:"Total",copy:"Copy list",copied:"Copied ✓",note:"A wish list only, not an order.",remove:"Remove"}};
+/* ingredient: [de, en] */
+const I={thun:["Thunfisch","tuna"],zw:["Zwiebeln","onions"],ei:["Ei","egg"],jal:["Jalapenos","jalapeños"],oli:["Oliven","olives"],doe:["Dönerfleisch","doner meat"],pap:["Paprika","peppers"],ana:["Ananas","pineapple"],pep:["Peperoni","pepperoncini"],chi:["Chili","chili"],hack:["Hackfleisch","minced meat"],bac:["Bacon","bacon"],bbq:["BBQ-Sauce","BBQ sauce"],mais:["Mais","sweetcorn"],spi:["Spinat","spinach"],sch:["Schinken","ham"],bro:["Broccoli","broccoli"],hol:["Sauce Hollandaise","hollandaise"],kae:["Käse","cheese"],kno:["Knoblauchsauce","garlic sauce"],pil:["Pilze","mushrooms"],suc:["Sucuk","sucuk"],sal:["Salami","salami"]};
+const P=(n,name,ing,s,b)=>({n,name,ing:ing.split(" "),p:[s,b],kind:"pizza"});
+const D=[
+P("64","Pizza Marmara","thun zw ei jal oli",8.8,10),P("65","Pizza Bosporus Original","doe pap",8.6,9.7),P("66","Pizza Bosporus Hawaii","doe ana",8.6,9.7),P("67","Pizza Bosporus Mexicana","doe zw pep chi",8.7,9.9),P("68","Pizza Texican","hack bac zw bbq mais jal",9.1,10.3),P("69","Pizza Memowsky","doe spi zw ei",9,10.2),P("70","Pizza Flying Dutchman","sch bro hol",8,9),P("71","Pizza Flying Turkman","doe bro hol",8.7,9.8),P("72","Pizza Single","doe kae zw kno",8.8,10),P("73","Pizza Blues","doe kae pil jal",8.8,10),P("74","Pizza Eisern Union","doe suc zw oli hol",9.7,11),P("75","Pizza Freak Out","doe suc jal hol",9.3,10.5),P("76","Schlemmerpizza","doe sal sch zw pap",9.5,10.8),P("77","Pizza Kessels Spezial","hack doe bac sch sal suc bro hol",11,12.5),P("77a","Pizza Maurer","doe sal sch bac mais bro pap hol bbq",10,11.5),
+{n:"78",name:["Döner vegetarisch","Vegetarian doner"],kind:"doner",ing:["salad","zw","tom","kno"],d:["Salat, Zwiebeln, Tomaten und Sauce","Lettuce, onions, tomatoes and sauce"],p:[5.3,5.8]},
+{n:"79",name:["Döner vegetarisch mit Käse","Vegetarian doner with cheese"],kind:"doner",ing:["salad","zw","tom","feta","kno"],d:["Salat, Zwiebeln, Tomaten, Sauce und Käse","Lettuce, onions, tomatoes, sauce and cheese"],p:[5.8,6.8]},
+{n:"80",name:["Halloumi","Halloumi"],kind:"wrap",ing:["hal","salad","tom"],d:["gebackener Ziegenkäse in Lawash-Brot und Salat","baked goat cheese in lavash bread with salad"],p:[7]},
+{n:"81",name:["Falafel","Falafel"],kind:"wrap",ing:["fal","salad","tom"],d:["gebackene Kichererbsen in Lawash-Brot und Salat","fried chickpea falafel in lavash bread with salad"],p:[7]},
+{n:"82",name:["Gemischter Salat","Mixed salad"],kind:"salad",ing:["salad","gur","tom","mais","zw"],d:["Salat, Gurken, Tomaten, Mais, Zwiebeln und Dressing","Lettuce, cucumber, tomatoes, sweetcorn, onions and dressing"],p:[6.5]},
+{n:"83",name:["Bosporus-Salat","Bosporus salad"],kind:"salad",ing:["salad","gur","tom","mais","zw","feta","oli"],d:["Salat, Gurken, Tomaten, Mais, Zwiebeln, Käse, Oliven und Dressing","Lettuce, cucumber, tomatoes, sweetcorn, onions, cheese, olives and dressing"],p:[7]}];
+
+let lang="de",filter="all",cart=[],heroI=1,imgs={},extras=new Set(["pap"]);
+try{lang=localStorage.getItem("lang")==="en"?"en":"de"}catch(e){}
+const $=s=>document.querySelector(s), t=k=>T[lang][k], li=()=>lang==="de"?0:1;
+const eur=v=>lang==="de"?v.toFixed(2).replace(".",",")+" €":"€"+v.toFixed(2);
+const nameOf=d=>Array.isArray(d.name)?d.name[li()]:d.name;
+const desc=d=>{if(d.d)return d.d[li()];const a=d.ing.map(k=>I[k][li()]),last=a.pop();return (lang==="de"?"mit ":"with ")+a.join(", ")+(lang==="de"?" und ":" and ")+last};
+
+/* ---------- 3D food ---------- */
+const has3D=!!window.THREE;
+let make3D=null,stageFor=null;
+if(has3D){
+const mats={},M=(c,r=.65)=>mats[c+r]||(mats[c+r]=new THREE.MeshStandardMaterial({color:c,roughness:r,side:THREE.DoubleSide}));
+let seed=1;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const mesh=(g,c,r)=>new THREE.Mesh(g,M(c,r));
+const cyl=(r,h,c,s=24)=>mesh(new THREE.CylinderGeometry(r,r,h,s),c);
+const box=(x,y,z,c)=>mesh(new THREE.BoxGeometry(x,y,z),c);
+const ball=(r,c,sy=1)=>{const m=mesh(new THREE.SphereGeometry(r,14,10),c);m.scale.y=sy;return m};
+const ring=(r,w,c,arc=6.3)=>{const m=mesh(new THREE.TorusGeometry(r,w,6,20,arc),c);m.rotation.x=Math.PI/2;return m};
+const group=(...a)=>{const g=new THREE.Group();a.forEach(x=>g.add(x));return g};
+const at=(m,x,y,z)=>{m.position.set(x,y,z);return m};
+/* each topping: [pieces, builder] */
+const TOP={
+thun:[12,()=>{const m=ball(.14,0xd8a58a,.4);m.scale.x=1.4;return m}],
+zw:[10,()=>ring(.16,.022,0xc77bc4,4.5)],
+ei:[4,()=>group(cyl(.24,.04,0xfffaf0),at(ball(.1,0xffb300,.6),0,.04,0))],
+jal:[9,()=>group(ring(.09,.04,0x4f9a2c),at(ball(.025,0xe8e6a0),0,0,0))],
+oli:[11,()=>ring(.07,.035,0x2a2130)],
+doe:[24,()=>box(.28,.07,.11,rnd()>.5?0x8a4a24:0xa8622f)],
+pap:[13,()=>ring(.14,.032,[0xd8261c,0x3f9b35,0xf2a91d][(rnd()*3)|0],2.6)],
+ana:[11,()=>mesh(new THREE.CylinderGeometry(.15,.15,.1,3),0xffd83d)],
+pep:[8,()=>{const m=ball(.07,0xa7c13a);m.scale.set(2.8,.8,.8);return m}],
+chi:[14,()=>{const m=ball(.035,0xd1160f);m.scale.set(3,.8,.8);return m}],
+hack:[34,()=>mesh(new THREE.DodecahedronGeometry(.08),0x6b3a22)],
+bac:[11,()=>group(box(.34,.035,.09,0xa93226),at(box(.34,.04,.025,0xf0c4a8),0,.005,0))],
+mais:[34,()=>ball(.045,0xffd21f,.7)],
+spi:[13,()=>{const m=ball(.17,0x246b2c,.14);m.scale.z=.6;return m}],
+sch:[10,()=>box(.27,.04,.24,0xe8808a)],
+bro:[9,()=>group(at(cyl(.035,.1,0x7fae52,8),0,0,0),at(ball(.09,0x2f7d32),0,.1,0),at(ball(.065,0x388e3c),.07,.07,.03),at(ball(.065,0x2e7031),-.05,.07,-.05))],
+kae:[20,()=>box(.15,.07,.12,0xfff0b0)],
+pil:[10,()=>group(at(mesh(new THREE.SphereGeometry(.13,16,8,0,6.3,0,1.57),0xd9c3a0),0,0,0),box(.07,.03,.14,0xefe3cc))],
+suc:[10,()=>group(cyl(.14,.06,0x8c1f14),at(ring(.13,.012,0x5a1009),0,.035,0))],
+sal:[11,()=>group(cyl(.19,.035,0xc0392b),at(ball(.03,0xf3c9b8,.4),.06,.025,.03),at(ball(.025,0xf3c9b8,.4),-.07,.025,-.04))],
+tom:[7,()=>group(cyl(.18,.07,0xe5352b),at(cyl(.1,.075,0xff8a65),0,0,0))],
+gur:[8,()=>group(cyl(.19,.06,0x2e7d32),at(cyl(.16,.065,0xcdeeb0),0,0,0))],
+salad:[26,()=>{const g=new THREE.SphereGeometry(.24,9,5),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,p.getY(i)*.2+Math.sin(p.getX(i)*30)*.045);g.computeVertexNormals();return mesh(g,rnd()>.5?0x74b83c:0x4f9d32)}],
+feta:[14,()=>box(.13,.12,.13,0xfffdf4)],
+hal:[6,()=>group(box(.34,.14,.2,0xf6dfa4),box(.05,.15,.21,0xb9772c))],
+fal:[6,()=>mesh(new THREE.IcosahedronGeometry(.18,1),0x9b6a24,1)]};
+const SAUCE={hol:0xffd966,bbq:0x5b1e0e,kno:0xfffbea,dr:0xfff3d0};
+function scatter(g,key,R,y,heap=0,sx=1,sz=1){
+ const[n,fn]=TOP[key];for(let i=0;i<n;i++){const a=i*2.39996+rnd()*.8,r=R*Math.sqrt((i+.5)/n),o=fn();
+ o.position.set(Math.cos(a)*r*sx,y+rnd()*.06+heap*(1-r/R),Math.sin(a)*r*sz);o.rotation.y=rnd()*6.3;g.add(o)}}
+function drizzle(g,c,R,y,phase){const pts=[];for(let i=0;i<=60;i++){const u=i/60,x=-R+2*R*u,w=Math.sqrt(Math.max(0,R*R-x*x));pts.push(new THREE.Vector3(x,y+Math.sin(u*9)*.015,Math.sin(u*34+phase)*w*.8))}
+ g.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),220,.028,6),c,.3))}
+make3D=function(d){
+ seed=[...d.n+d.kind].reduce((a,c)=>a*31+c.charCodeAt(0),7)%2147483646+1;
+ const g=new THREE.Group();
+ if(d.kind==="pizza"){
+  g.add(at(cyl(1.62,.14,0xd89a4e,64),0,0,0));
+  const crust=mesh(new THREE.TorusGeometry(1.58,.15,14,96),0xc9823a);crust.rotation.x=Math.PI/2;crust.position.y=.08;g.add(crust);
+  g.add(at(cyl(1.5,.04,0xc7361f,64),0,.08,0),at(cyl(1.42,.04,0xf5bd55,64),0,.1,0));
+  for(let i=0;i<24;i++){const a=rnd()*6.3,r=rnd()*1.25;g.add(at(ball(.08+rnd()*.12,rnd()>.7?0xe9a23b:0xffe08a,.12),Math.cos(a)*r,.12,Math.sin(a)*r))}
+  d.ing.forEach((k,i)=>{if(TOP[k])scatter(g,k,1.3,.15+i*.012)});
+  d.ing.forEach((k,i)=>{if(SAUCE[k])drizzle(g,SAUCE[k],1.3,.34,i)});
+ }else if(d.kind==="salad"){
+  const pts=[[0,0],[.8,.02],[1.35,.35],[1.6,.8],[1.52,.82],[1.28,.4],[.78,.1],[0,.09]].map(p=>new THREE.Vector2(...p));
+  g.add(mesh(new THREE.LatheGeometry(pts,56),0x3157c9,.25));
+  scatter(g,"salad",1.15,.3,.3);scatter(g,"salad",1.2,.46,.3);
+  d.ing.slice(1).forEach((k,i)=>scatter(g,k,1.05,.66+i*.015,.28));
+  drizzle(g,SAUCE.dr,.9,1.08,2);g.position.y=-.3;
+ }else if(d.kind==="doner"){
+  const half=y=>{const m=mesh(new THREE.SphereGeometry(1.5,40,16,0,6.3,0,1.57),0xd9a052);m.scale.set(1,.3,.85);m.position.y=y;return m};
+  const low=half(0);low.rotation.x=Math.PI;g.add(low);
+  d.ing.filter(k=>TOP[k]).forEach((k,i)=>{scatter(g,k,1.38,.06+i*.09,.12,1,.85)});
+  drizzle(g,SAUCE.kno,1.2,.55,1);
+  const top=half(.55);top.rotation.z=.28;top.position.set(-.25,.85,-.35);top.rotation.x=-.35;g.add(top);g.position.y=-.3;
+ }else{
+  const w=new THREE.Group();
+  const shell=mesh(new THREE.CylinderGeometry(.8,.52,2.3,40,1,true),0xe8c581);w.add(shell,at(cyl(.52,.08,0xdcb066,40),0,-1.15,0));
+  for(let i=0;i<26;i++){const a=rnd()*6.3,y=rnd()*1.9-.95,r=.54+(y+1.15)/2.3*.28;w.add(at(ball(.05+rnd()*.07,0xb98038,.5),Math.cos(a)*r,y,Math.sin(a)*r))}
+  scatter(w,"salad",.6,1.02,.2);scatter(w,"tom",.55,1.2,.15);scatter(w,d.ing[0],.55,1.3,.3);drizzle(w,SAUCE.kno,.6,1.7,0);
+  w.rotation.z=-.5;w.scale.setScalar(.95);g.add(w);
+ }
+ return g;
+};
+stageFor=function(canvas,opt={}){
+ const r=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:!!opt.still});
+ const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(36,opt.aspect||1,.1,50);
+ scene.add(new THREE.HemisphereLight(0xfff6e8,0x40305a,.68));
+ const sun=new THREE.DirectionalLight(0xffeed0,.6);sun.position.set(3,6,4);scene.add(sun);
+ const back=new THREE.DirectionalLight(0x7f9bff,.3);back.position.set(-5,2,-4);scene.add(back);
+ cam.position.set(0,3.9,4.1);cam.lookAt(0,0,0);
+ let obj=null;
+ const set=o=>{if(obj){scene.remove(obj);obj.traverse(m=>m.geometry&&m.geometry.dispose())}obj=o;scene.add(o)};
+ return{r,scene,cam,set,get obj(){return obj}};
+};
+}
+/* live, draggable stage */
+function live(canvas){
+ let s;try{s=stageFor(canvas)}catch(e){return null}
+ s.r.setPixelRatio(Math.min(devicePixelRatio,2));
+ let rot=0,vel=.006,drag=null,tilt=0,seen=true,pop=1;
+ const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;if(calm)vel=0;
+ canvas.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId)};
+ canvas.onpointermove=e=>{if(!drag)return;vel=(e.clientX-drag.x)*.012;rot+=vel;tilt=Math.max(-.2,Math.min(.55,tilt+(e.clientY-drag.y)*.006));drag={x:e.clientX,y:e.clientY}};
+ canvas.onpointerup=canvas.onpointercancel=()=>drag=null;
+ canvas.onkeydown=e=>{if(e.key==="ArrowLeft")vel=-.1;if(e.key==="ArrowRight")vel=.1};
+ new IntersectionObserver(a=>seen=a[0].isIntersecting).observe(canvas);
+ let w=0;
+ (function loop(){requestAnimationFrame(loop);if(!seen||!s.obj)return;
+  if(canvas.clientWidth!==w){w=canvas.clientWidth;s.r.setSize(w,w,false)}
+  if(!drag){rot+=vel;vel+=((calm?0:.006)-vel)*.04}
+  pop+=(1-pop)*.12;s.obj.rotation.y=rot;s.obj.rotation.x=tilt;s.obj.scale.setScalar(pop);
+  s.r.render(s.scene,s.cam)})();
+ return{show(d,quiet){s.set(make3D(d));if(!quiet&&!calm){pop=.6;vel=.25}}};
+}
+const hero=has3D?live($("#hero")):null, builder=has3D?live($("#build")):null;
+
+/* still pictures for cards */
+function stills(){
+ if(!has3D)return;let s;const c=document.createElement("canvas");
+ try{s=stageFor(c,{still:true,aspect:4/3})}catch(e){return}
+ s.r.setSize(560,420,false);let i=0;
+ (function one(){if(i>=D.length){s.r.dispose();return}
+  const d=D[i++],o=make3D(d);o.rotation.y=.5;s.set(o);
+  const f=d.kind==="wrap"?1.12:1;s.cam.position.set(0,3.4*f,3.7*f);s.cam.lookAt(0,d.kind==="wrap"?.25:0,0);
+  s.r.render(s.scene,s.cam);imgs[d.n]=c.toDataURL();
+  document.querySelectorAll(`img[data-n="${d.n}"]`).forEach(m=>m.src=imgs[d.n]);
+  setTimeout(one,10)})();
+}
+
+/* ---------- page ---------- */
+const BLANK="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAACAkQBADs=";
+const hot=d=>d.ing.some(k=>["jal","chi","pep"].includes(k));
+function grid(){
+ const q=$("#q").value.trim().toLowerCase();
+ const list=D.filter(d=>(filter==="all"||(filter==="pizza"&&d.kind==="pizza")||(filter==="veg"&&d.kind!=="pizza")||(filter==="hot"&&hot(d)))&&(!q||(d.n+" "+nameOf(d)+" "+desc(d)).toLowerCase().includes(q)));
+ $("#grid").innerHTML=list.map(d=>`<article class="dish"><span class="nr">${d.n}</span><img data-n="${d.n}" src="${imgs[d.n]||BLANK}" alt="${nameOf(d)}"><h3>${nameOf(d)}${hot(d)?" 🌶":""}</h3><p>${desc(d)}</p><div class="prices">${d.p.map((v,i)=>`<button data-add="${d.n}" data-s="${i}"><small>${d.p.length>1?t(i?"big":"small"):t("portion")}</small>${eur(v)} +</button>`).join("")}</div></article>`).join("");
+ $("#none").hidden=!!list.length;
+}
+function showHero(quiet){const d=D[heroI];hero&&hero.show(d,quiet);$("#nowName").textContent=nameOf(d);$("#nowPrice").textContent=(d.p.length>1?t("small")+" ":"")+eur(d.p[0])}
+/* builder */
+const buildList=["pap","zw","sal","suc","sch","pil","mais","oli","jal","ana","bro","spi","ei","kae","hol","bbq"];
+const bPrice=()=>8.6+[...extras].filter(k=>k!=="pap").length;
+function drawBuild(quiet){
+ builder&&builder.show({n:"65",kind:"pizza",ing:["doe",...extras]},quiet);
+ $("#tops").innerHTML=buildList.map(k=>`<button data-top="${k}" aria-pressed="${extras.has(k)}">${I[k][li()]}</button>`).join("");
+ $("#bTotal").textContent=eur(bPrice());
+}
+/* plate */
+function plate(){
+ const sum=cart.reduce((a,c)=>a+c.price,0);
+ $("#plateBtn").textContent=`🍽 ${t("plate")} (${cart.length}) ${eur(sum)}`;
+ const label=c=>c.own?t("own")+": "+c.own.map(k=>I[k][li()]).join(", "):`${c.d.n} ${nameOf(c.d)}${c.d.p.length>1?" ("+t(c.s?"big":"small")+")":""}`;
+ $("#panel").innerHTML=cart.length?`<b>${t("plate")}</b><ul>${cart.map((c,i)=>`<li><span>${label(c)} · ${eur(c.price)}</span><button data-del="${i}" aria-label="${t("remove")}">×</button></li>`).join("")}</ul><p><b>${t("sum")}: ${eur(sum)}</b></p><button id="copy">${t("copy")}</button><p>${t("note")}</p>`:`<b>${t("plate")}</b><p>${t("empty")}</p>`;
+}
+function fly(from,n){const r=from.getBoundingClientRect(),to=$("#plateBtn").getBoundingClientRect(),m=new Image();if(!imgs[n])return;m.src=imgs[n];m.className="fly";m.style.left=r.left+"px";m.style.top=r.top-40+"px";document.body.append(m);requestAnimationFrame(()=>requestAnimationFrame(()=>{m.style.left=to.left+40+"px";m.style.top=to.top-20+"px";m.style.width="30px";m.style.transform="rotate(360deg)"}));setTimeout(()=>m.remove(),750)}
+function add(n,s,el){const d=D.find(x=>x.n===n);cart.push({d,s,price:d.p[s]});plate();fly(el,n)}
+function apply(){
+ document.documentElement.lang=lang;
+ document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));
+ $("#lang").textContent=lang==="de"?"EN":"DE";$("#q").placeholder=t("search");$("#q").setAttribute("aria-label",t("search"));
+ const s=D.map(d=>nameOf(d)).join("  ✦  ")+"  ✦  ";$("#tick").textContent=s+s;
+ $("#resOut").textContent="";grid();showHero(true);drawBuild(true);plate();
+}
+document.addEventListener("click",async e=>{
+ const b=e.target.closest("button,.dish img");if(!b)return;const x=b.dataset;
+ if(b.tagName==="IMG"){const i=D.findIndex(d=>d.n===x.n);heroI=i;showHero();window.scrollTo({top:0})}
+ else if(x.add)add(x.add,+x.s,b);
+ else if(x.f){filter=x.f;document.querySelectorAll("[data-f]").forEach(f=>f.setAttribute("aria-pressed",f===b));grid()}
+ else if(x.top){extras.has(x.top)?extras.delete(x.top):extras.add(x.top);drawBuild();document.querySelector(`[data-top="${x.top}"]`).focus({preventScroll:true})}
+ else if(x.del!==undefined){cart.splice(+x.del,1);plate()}
+ else if(b.id==="copy"){const txt=$("#panel ul").innerText.replace(/×/g,"")+"\n"+$("#panel ul+p").innerText;try{await navigator.clipboard.writeText(txt);b.textContent=t("copied")}catch(err){getSelection().selectAllChildren($("#panel ul"))}}
+});
+$("#lang").onclick=()=>{lang=lang==="de"?"en":"de";try{localStorage.setItem("lang",lang)}catch(e){}apply()};
+$("#q").oninput=grid;
+$("#prev").onclick=()=>{heroI=(heroI+D.length-1)%D.length;showHero()};
+$("#next").onclick=()=>{heroI=(heroI+1)%D.length;showHero()};
+$("#addHero").onclick=e=>add(D[heroI].n,0,e.target);
+$("#spin").onclick=e=>{const b=e.target;b.disabled=true;const end=(heroI+1+Math.floor(Math.random()*(D.length-1)))%D.length;let k=0;
+ (function step(){if(k<12){heroI=(heroI+1)%D.length;showHero(true);setTimeout(step,70+k*k*2);k++}else{heroI=end;showHero();b.disabled=false}})();
+ $(".stage").scrollIntoView({block:"nearest"})};
+$("#bClear").onclick=()=>{extras=new Set(["pap"]);drawBuild()};
+$("#bAdd").onclick=()=>{cart.push({own:["doe",...extras],price:bPrice()});plate()};
+$("#plateBtn").onclick=()=>{const p=$("#panel");p.hidden=!p.hidden;$("#plateBtn").setAttribute("aria-expanded",!p.hidden)};
+$("#form").onsubmit=e=>{e.preventDefault();$("#resOut").textContent=t("resOut")($("#rn").value,$("#rd").value,$("#rt").value,$("#rg").value)};
+$("#grid").onpointermove=e=>{if(e.pointerType!=="mouse")return;const c=e.target.closest(".dish");if(!c)return;const r=c.getBoundingClientRect();c.style.transform=`rotateY(${((e.clientX-r.left)/r.width-.5)*14}deg) rotateX(${-((e.clientY-r.top)/r.height-.5)*14}deg)`};
+$("#grid").onpointerout=e=>{const c=e.target.closest(".dish");if(c&&!c.contains(e.relatedTarget))c.style.transform=""};
+$("#gallery").innerHTML=["77","83","80","74","81","66","79"].map(n=>`<img data-n="${n}" src="${BLANK}" alt="${nameOf(D.find(d=>d.n===n))}">`).join("");
+apply();stills();
+</script>
+
+</body></html>
